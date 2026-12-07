@@ -1,0 +1,6 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Windows download metadata (alternate data stream files)
+*:Zone.Identifier
