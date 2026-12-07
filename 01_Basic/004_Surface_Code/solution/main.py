@@ -1,5 +1,6 @@
-from qiskit_aer.noise import NoiseModel
-from qiskit_ibm_runtime.fake_provider import FakeManilaV2
+# [CHANGED 2026-12-07] Unused imports commented out (qiskit_ibm_runtime is not needed to run this module).
+# from qiskit_aer.noise import NoiseModel
+# from qiskit_ibm_runtime.fake_provider import FakeManilaV2
 from qiskit_aer import AerSimulator
 from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister, transpile
 
@@ -12,11 +13,28 @@ import syndrome_extraction
 import result_report
 import error_correction
 
+# [ADDED 2026-12-07] Two memory experiments.
+# One experiment can only check ONE logical operator:
+#   basis 'Z': start in |0_L>, read out in the Z basis -> catches logical X errors
+#   basis 'X': start in |+_L>, read out in the X basis -> catches logical Z errors
+# Every trial runs both, and a trial fails (UE) if either experiment ends in a logical error.
+BASES = ['Z', 'X']
+
+def combine_status(statuses):
+    if 'UE' in statuses:
+        return 'UE'
+    return statuses[0] # same injected error in both experiments -> both 'NE' or both 'CE'
+
 def main():
     # 0. Setup (weight = -ln(p))
     d=3 # code distance
     error_report = {'NE':0, 'CE':0, 'UE':0} # No Error (NE) / Correctable Error (CE) / Uncorrectable Error (UE)
-    simulator = AerSimulator()
+    # simulator = AerSimulator()
+    # [CHANGED 2026-12-07] Every gate here (H, CNOT, X, Z, measure, reset) is a Clifford gate, so the
+    # stabilizer method simulates all 25 qubits in about 10 ms per run. With the default setting,
+    # transpile() merged an injected Y error (X then Z) into one 'u3' gate and Aer fell back to the
+    # 25-qubit statevector method (about 20 s per run).
+    simulator = AerSimulator(method='stabilizer')
     num_data_qubits = 13
     num_x_ancillas = 6
     num_z_ancillas = 6
@@ -57,62 +75,83 @@ def main():
 
     # Monte-Carlo Start (Single Error Test)
     for trial_num in tqdm(range(num_trials), desc="Running Single Error Test"):
-        
-        # 1. Generate Surface Code Layout (Fresh circuit for each trial)
-        qc_main = generate_circuit.generate_circuit_func()
-        qc_main.initialize(0, qc_main.qregs[0])
-        qc_main.barrier()
 
         # 2. Error Injection (Single specific error)
-        data_flip_index = random.choice(Error_Data_Cases) 
+        # [CHANGED 2026-12-07] The error is chosen once per trial and injected in BOTH memory experiments.
+        data_flip_index = random.choice(Error_Data_Cases)
         ancilla_flip_index = random.choice(Error_Ancilla_Cases)
-        error_group = random.choice(Error_Group) 
-        error_type = random.choice(Error_Types) 
+        error_group = random.choice(Error_Group)
+        error_type = random.choice(Error_Types)
+        # [ADDED 2026-12-07] The round the error happens in. The previous version tested round 0 only,
+        # so errors in the last round (which the decoder handled wrongly) were never tested.
+        error_round = random.randrange(num_rounds)
 
-        if error_group == 'Data':
-            error_injection.error_injection_single_qubit_error_func(qc_main, data_flip_index, error_type)
+        statuses = []
+        for basis in BASES:
+            # 1. Generate Surface Code Layout (Fresh circuit for each trial)
+            # qc_main = generate_circuit.generate_circuit_func()
+            qc_main = generate_circuit.generate_circuit_func(basis)
+            # qc_main.initialize(0, qc_main.qregs[0])
+            # [CHANGED 2026-12-07] initialize() removed: qubits already start in |0>, and initialize()
+            # makes AerSimulator use the statevector method on 25 qubits (about 175x slower than the
+            # stabilizer method it picks for this all-Clifford circuit).
+            qc_main.barrier()
 
-        # 3. Error Detection
-        for round_idx in range(num_rounds):
-            syndrome_extraction.syndrome_extraction_func(qc_main, round_idx)
+            # if error_group == 'Data':
+            #     error_injection.error_injection_single_qubit_error_func(qc_main, data_flip_index, error_type)
+            # [CHANGED 2026-12-07] Data error is injected inside the round loop, right before round `error_round`.
 
-        # 4. Result report
-        result_report.result_report_func(qc_main)
+            # 3. Error Detection
+            for round_idx in range(num_rounds):
+                if error_group == 'Data' and round_idx == error_round:
+                    error_injection.error_injection_single_qubit_error_func(qc_main, data_flip_index, error_type)
+                syndrome_extraction.syndrome_extraction_func(qc_main, round_idx)
 
-        # 5. Run Simulator
-        trans_qc_main = transpile(qc_main, simulator)
-        result = simulator.run(trans_qc_main, shots=1).result() 
-        counts = result.get_counts()
-        measured_string = list(counts.keys())[0]
+            # 4. Result report
+            # result_report.result_report_func(qc_main)
+            result_report.result_report_func(qc_main, basis)
 
-        # 6. Post-Process -> Measurement Error Injection (Single specific error)
-        if error_group == 'Measurement':
-            measured_string = error_injection.post_process_measurement_error_func(
-                measured_string, ancilla_flip_index, error_type, 
-                round_idx=0, # Single error test only injects at R0
-                num_z_ancillas=num_z_ancillas, 
-                num_x_ancillas=num_x_ancillas
+            # 5. Run Simulator
+            # trans_qc_main = transpile(qc_main, simulator)
+            # result = simulator.run(trans_qc_main, shots=1).result()
+            # [CHANGED 2026-12-07] No transpile(): Aer runs these gates directly, and transpile() took
+            # about 1 s per circuit (100x the simulation itself).
+            result = simulator.run(qc_main, shots=1).result()
+            counts = result.get_counts()
+            measured_string = list(counts.keys())[0]
+
+            # 6. Post-Process -> Measurement Error Injection (Single specific error)
+            if error_group == 'Measurement':
+                measured_string = error_injection.post_process_measurement_error_func(
+                    measured_string, ancilla_flip_index, error_type,
+                    # round_idx=0, # Single error test only injects at R0
+                    round_idx=error_round, # [CHANGED 2026-12-07] any round
+                    num_z_ancillas=num_z_ancillas,
+                    num_x_ancillas=num_x_ancillas
+                )
+
+            # 7. Error Correction (MWPM, using Decoding Graph) and Reporting
+            status = error_correction.run_error_correction_and_reporting(
+                measured_string=measured_string,
+                num_rounds=num_rounds,
+                num_data_qubits=num_data_qubits,
+                num_x_ancillas=num_x_ancillas,
+                num_z_ancillas=num_z_ancillas,
+                spatial_edges_z=spatial_edges_z,
+                spatial_edges_x=spatial_edges_x,
+                prob_data_x=prob_data_x,
+                prob_data_z=prob_data_z,
+                prob_meas_z=prob_meas_z,
+                prob_meas_x=prob_meas_x,
+                injected_error_group=error_group,
+                injected_data_flip_index=data_flip_index,
+                injected_ancilla_flip_index=ancilla_flip_index,
+                basis=basis
             )
+            statuses.append(status)
 
-        # 7. Error Correction (MWPM, using Decoding Graph) and Reporting
-        status = error_correction.run_error_correction_and_reporting(
-            measured_string=measured_string,
-            num_rounds=num_rounds,
-            num_data_qubits=num_data_qubits,
-            num_x_ancillas=num_x_ancillas,
-            num_z_ancillas=num_z_ancillas,
-            spatial_edges_z=spatial_edges_z,
-            spatial_edges_x=spatial_edges_x,
-            prob_data_x=prob_data_x,
-            prob_data_z=prob_data_z,
-            prob_meas_z=prob_meas_z,
-            prob_meas_x=prob_meas_x,
-            injected_error_group=error_group,
-            injected_data_flip_index=data_flip_index,
-            injected_ancilla_flip_index=ancilla_flip_index
-        )
-
-        error_report[status] += 1
+        # error_report[status] += 1
+        error_report[combine_status(statuses)] += 1
     # Monte-Carlo End (Single Error Test)
 
     print("\n--- Final Correction Report (Single Error Test) ---")
@@ -129,14 +168,19 @@ def main():
     print(f"Running {num_trials} trials with probabilistic errors.")
     print(f"Using {num_rounds} syndrome rounds.")
     
-    error_report_ler = {'NE':0, 'CE':0, 'UE':0} # Reset report for LER test
+    # error_report_ler = {'NE':0, 'CE':0, 'UE':0} # Reset report for LER test
+    # [CHANGED 2026-12-07] One report per memory experiment (basis). Each basis is its own experiment
+    # with its own random errors, like two separate runs on hardware.
+    error_report_ler = {basis: {'NE':0, 'CE':0, 'UE':0} for basis in BASES}
 
-    for trial_num in tqdm(range(num_trials), desc="Running LER Test"):
-        
+    for trial_num, basis in tqdm([(t, b) for t in range(num_trials) for b in BASES], desc="Running LER Test"):
+
         # 1. Generate Surface Code Layout (Fresh circuit)
-        qc_ler = generate_circuit.generate_circuit_func()
+        # qc_ler = generate_circuit.generate_circuit_func()
         # Initialize in |0_L> state
-        qc_ler.initialize(0, qc_ler.qregs[0]) 
+        # qc_ler.initialize(0, qc_ler.qregs[0])
+        # [CHANGED 2026-12-07] |0_L> (basis 'Z') or |+_L> (basis 'X'); initialize() removed (see above)
+        qc_ler = generate_circuit.generate_circuit_func(basis)
         qc_ler.barrier()
 
         # 2. Error Injection & Detection (Per Round)
@@ -155,11 +199,14 @@ def main():
             # Note: Measurement errors are injected *after* simulation
 
         # 3. Final data qubit measurement
-        result_report.result_report_func(qc_ler)
+        # result_report.result_report_func(qc_ler)
+        result_report.result_report_func(qc_ler, basis)
 
         # 4. Run Simulator
-        trans_qc_ler = transpile(qc_ler, simulator)
-        result_ler = simulator.run(trans_qc_ler, shots=1).result() 
+        # trans_qc_ler = transpile(qc_ler, simulator)
+        # result_ler = simulator.run(trans_qc_ler, shots=1).result()
+        # [CHANGED 2026-12-07] No transpile() (see the single error test above)
+        result_ler = simulator.run(qc_ler, shots=1).result() 
         counts_ler = result_ler.get_counts()
         measured_string_ler = list(counts_ler.keys())[0]
 
@@ -190,24 +237,32 @@ def main():
             prob_meas_x=prob_meas_x,
             injected_error_group=None, # Not tracking a single injected error
             injected_data_flip_index=None,
-            injected_ancilla_flip_index=None
+            injected_ancilla_flip_index=None,
+            basis=basis
         )
 
-        error_report_ler[status_ler] += 1
+        # error_report_ler[status_ler] += 1
+        error_report_ler[basis][status_ler] += 1
     # LER Monte-Carlo End
 
     print("\n--- LER Test Final Report ---")
     print(f"Total Trials: {num_trials}")
-    print(f"Results: {error_report_ler}")
-    
+    # print(f"Results: {error_report_ler}")
+
     # Calculate LER
     # LER is the probability that an uncorrectable error (UE) occurred.
-    ler = error_report_ler['UE'] / num_trials
-    print(f"Logical Error Rate (LER) (UE / Trials): {ler:.6f}")
-    
-    success_rate_ler = (error_report_ler['NE'] + error_report_ler['CE']) / num_trials * 100
-    print(f"Success Rate (NE + CE): {success_rate_ler:.2f}%")
-    print(f"Failure Rate (UE): {100.0 - success_rate_ler:.2f}%")
+    # ler = error_report_ler['UE'] / num_trials
+    # print(f"Logical Error Rate (LER) (UE / Trials): {ler:.6f}")
+
+    # success_rate_ler = (error_report_ler['NE'] + error_report_ler['CE']) / num_trials * 100
+    # print(f"Success Rate (NE + CE): {success_rate_ler:.2f}%")
+    # print(f"Failure Rate (UE): {100.0 - success_rate_ler:.2f}%")
+    # [CHANGED 2026-12-07] LER per memory experiment, and their average
+    for basis in BASES:
+        ler = error_report_ler[basis]['UE'] / num_trials
+        print(f"Memory-{basis} results: {error_report_ler[basis]} -> LER_{basis} (UE / Trials): {ler:.4f}")
+    ler_avg = sum(error_report_ler[b]['UE'] for b in BASES) / (len(BASES) * num_trials)
+    print(f"Average LER over both experiments: {ler_avg:.4f}")
     # --- [⭐️ LER Test End ⭐️] ---
 
 

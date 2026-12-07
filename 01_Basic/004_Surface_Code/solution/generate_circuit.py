@@ -1,6 +1,8 @@
 from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister
 
-def generate_circuit_func():
+# def generate_circuit_func():
+# [CHANGED 2026-12-07] New argument `basis` selects the memory experiment ('Z' or 'X').
+def generate_circuit_func(basis='Z'):
     # Z-stabilizers (Ancilla -> Data Qubits)
     z_stabilizers = {
         'c_z[0]': ['d[0]', 'd[1]', 'd[3]'],
@@ -37,5 +39,11 @@ def generate_circuit_func():
     sx = ClassicalRegister(18, 'sx')
 
     qc = QuantumCircuit(d, cz, cx, res, sz, sx)
+
+    # [ADDED 2026-12-07] Prepare the data qubits in the memory basis.
+    # 'Z' memory: |0...0> (qubits start in |0>), every Z stabilizer is +1 -> logical |0_L>
+    # 'X' memory: |+...+> (H on every data qubit), every X stabilizer is +1 -> logical |+_L>
+    if basis == 'X':
+        qc.h(d)
 
     return qc

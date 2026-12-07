@@ -67,4 +67,4 @@ If the result differs from the above, please modify the code accordingly.
 # References
 - **[1]** Fowler, Austin G., et al. "Surface codes: Towards practical large-scale quantum computation." Physical Review A—Atomic, Molecular, and Optical Physics 86.3 (2012): 032324.
 - **[2]** Edmonds, Jack. "Paths, trees, and flowers." Canadian Journal of mathematics 17 (1965): 449-467.
-- **[3]** Sparse {B}lossom: correcting a million errors per core second with minimum-weight matching.
+- **[3]** Higgott, Oscar, and Craig Gidney. "Sparse blossom: correcting a million errors per core second with minimum-weight matching." Quantum 9 (2025): 1600.

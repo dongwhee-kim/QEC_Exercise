@@ -33,4 +33,4 @@
 - **[1]** Bombín, Héctor, and Miguel A. Martin-Delgado. "Optimal resources for topological two-dimensional stabilizer codes: Comparative study." Physical Review A—Atomic, Molecular, and Optical Physics 76.1 (2007): 012305.
 - **[2]** Horsman, Dominic, et al. "Surface code quantum computing by lattice surgery." New Journal of Physics 14.12 (2012): 123011.
 - **[3]** Gidney, Craig. "Stim: a fast stabilizer circuit simulator." Quantum 5 (2021): 497.
-- **[4]** Sparse {B}lossom: correcting a million errors per core second with minimum-weight matching.
+- **[4]** Higgott, Oscar, and Craig Gidney. "Sparse blossom: correcting a million errors per core second with minimum-weight matching." Quantum 9 (2025): 1600.
