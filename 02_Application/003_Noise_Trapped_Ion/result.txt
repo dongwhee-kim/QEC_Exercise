@@ -1,0 +1,27 @@
+--- Part 1: QCCD numbers (times in us, error probabilities) ---
+QCCD grid, trap capacity 2: PASS
+  one move to a neighbouring trap: 370
+  QEC round 4085; its operations without moving ions: 620
+  idle time per QEC round: data 3925, ancilla 3465
+  dephasing per QEC round: data p_Z = 8.913e-04; ancilla p_Z = 7.869e-04 (5 gaps of p_Z = 1.575e-04)
+  LCT: d=3 12.3 ms, d=5 20.4 ms, d=7 28.6 ms
+
+--- Part 2: check C, your dephasing placement vs solution/ ---
+d=3, memory-X: check C PASS
+d=3, memory-Z: check C PASS
+d=5, memory-X: check C PASS
+d=5, memory-Z: check C PASS
+d=7, memory-X: check C PASS
+d=7, memory-Z: check C PASS
+d=3, memory-Z: dephasing changes 20 error mechanisms, 0 of them in a part of the decoding graph that holds the logical observable
+d=5, memory-Z: dephasing changes 156 error mechanisms, 0 of them in a part of the decoding graph that holds the logical observable
+d=7, memory-Z: dephasing changes 500 error mechanisms, 0 of them in a part of the decoding graph that holds the logical observable
+
+--- Part 3: LER per logical cycle at p = 0.001 ---
+Sampling stops at 1000 logical errors or 50,000,000 shots.
+QCCD grid, trap capacity 2, memory-X, d=3: LER 9.900e-04 +- 3.0e-05 (1089 / 1100000), LCT 12.3 ms PASS
+QCCD grid, trap capacity 2, memory-X, d=5: LER 1.963e-04 +- 6.1e-06 (1021 / 5200000), LCT 20.4 ms PASS
+QCCD grid, trap capacity 2, memory-X, d=7: LER 2.817e-05 +- 8.9e-07 (1000 / 35500000), LCT 28.6 ms PASS
+QCCD grid, trap capacity 2, memory-Z, d=3: LER 4.304e-04 +- 1.3e-05 (1033 / 2400000), LCT 12.3 ms PASS
+QCCD grid, trap capacity 2, memory-Z, d=5: LER 5.411e-05 +- 1.7e-06 (1001 / 18500000), LCT 20.4 ms PASS
+QCCD grid, trap capacity 2, memory-Z, d=7: LER 5.660e-06 +- 3.4e-07 (283 / 50000000), LCT 28.6 ms PASS

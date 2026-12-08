@@ -36,7 +36,7 @@ flowchart TB
     subgraph APP["02_Application"]
         direction LR
         A1["001 Circuit-Level Noise"] --> A2["002 Noise:<br/>Superconducting"]
-        A1 --> A3["003 Noise:<br/>Trapped Ion (QCCDSim)"]
+        A1 --> A3["003 Noise:<br/>Trapped Ion (QCCD)"]
         A4["004 Lattice Surgery"] --> A5["005 Compilation"]
     end
     BG --> BASIC --> APP
@@ -68,7 +68,7 @@ Until 005 is rebuilt, start it with its two reading steps: [01 Stim Tutorial](01
 | :---: | :--- | :--- |
 | ✅ | [001 Circuit-Level Noise](02_Application/001_Circuit_Level_Noise/README.md) | Reset, gate, measurement and idle errors added to a Stim circuit one operation at a time, checked exactly against Stim's built-in noise; LER of two noise models at the same $p$ |
 | ✅ | [002 Noise: Superconducting](02_Application/002_Noise_Superconducting/README.md) | Device noise of Google Sycamore, Google Willow, IBM Miami and IBM Berlin from their operation times, $T_1$ and $T_2$: idle times, decoherence (Pauli twirling), DD pulses; LER and logical cycle time |
-| 🆕 | [003 Noise: Trapped Ion](02_Application/003_Noise_Trapped_Ion/README.md) | QCCD trapped-ion noise with the model of [QCCDSim](https://github.com/prakashmurali/QCCDSim): ion shuttling, millisecond QEC rounds, $T_1$/$T_2$ decoherence |
+| ✅ | [003 Noise: Trapped Ion](02_Application/003_Noise_Trapped_Ion/README.md) | Trapped-ion noise on the QCCD grid of Jones and Murali (ASPLOS '26): moving ions between traps, a 4 ms QEC round, idle times, dephasing ($T_2$) placed where the qubits wait; LER and logical cycle time next to 002 |
 | 🔧 | [004 Lattice Surgery](02_Application/004_Lattice_Surgery/README.md) | Reading notes: Pauli-based computation, lattice surgery, magic state distillation |
 | 🔧 | [005 Compilation](02_Application/005_Compilation/README.md) | Reading notes: the compilation pipeline (circuit, mapping, scheduling) |
 
