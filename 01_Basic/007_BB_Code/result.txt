@@ -1,0 +1,32 @@
+--- Part 1: BB codes by hand ---
+  (1) shift_matrix: PASS
+  (2) term_matrix: PASS
+  (3) check_matrices: PASS
+  (4) gf2_rank: PASS
+  k of the five codes = [1]: PASS
+          code    l,m   k  d [1]  H_X x H_Z^T  row weight  qubits  k surface patches of distance d
+   [[72,12,6]]   6,6   12      6            0        6, 6     144                              852
+   [[90,8,10]]  15,3    8     10            0        6, 6     180                             1592
+  [[108,8,10]]   9,6    8     10            0        6, 6     216                             1592
+ [[144,12,12]]  12,6   12     12            0        6, 6     288                             3444
+ [[288,12,18]]  12,12  12     18            0        6, 6     576                             7764
+qubits: n data + n/2 X-check + n/2 Z-check ancillae = 2n. A surface code patch of distance d: 2d^2 - 1 qubits for 1 logical qubit.
+
+--- Part 2: syndrome extraction circuit and noise ---
+  (5) neighbour: PASS
+  (6) gate_noise_rules: PASS
+  (7) idle_qubits: PASS
+  DEM of the noisy circuits = solution/: PASS
+  (8) count_logical_errors: PASS
+[[72,12,6]], noise locations per QEC round: CNOT 432 (6n = 432), idle data 144 (2n = 144), idle ancilla 0, reset 72 and measurement 72 (n = 72)
+[[72,12,6]], memory Z, 6 QEC rounds: 144 qubits, 252 detectors, 12 logical observables, 2232 error mechanisms in the DEM
+surface code d=6, memory Z, 6 QEC rounds (one patch): 71 qubits, 209 detectors, 1 logical observable, 3208 error mechanisms in the DEM
+
+--- Part 3: LER, memory Z, 6 QEC rounds, 12 logical qubits ---
+Sampling stops at 100 logical errors or 2,000,000 shots (BB code).
+p=0.001: BB [[72,12,6]] (144 qubits): LER 2.51e-04 +- 2.5e-05 (100 / 398000), per QEC round 4.19e-05 PASS
+       12 surface code patches d=6 (852 qubits): LER 1.17e-03 (one patch 9.73e-05, 107 / 1100000), per QEC round 1.95e-04 PASS
+p=0.002: BB [[72,12,6]] (144 qubits): LER 2.97e-03 +- 3.0e-04 (101 / 34000), per QEC round 4.96e-04 PASS
+       12 surface code patches d=6 (852 qubits): LER 8.43e-03 (one patch 7.05e-04, 141 / 200000), per QEC round 1.41e-03 PASS
+p=0.003: BB [[72,12,6]] (144 qubits): LER 2.00e-02 +- 2.0e-03 (100 / 5000), per QEC round 3.36e-03 PASS
+       12 surface code patches d=6 (852 qubits): LER 3.88e-02 (one patch 3.29e-03, 329 / 100000), per QEC round 6.57e-03 PASS

@@ -29,7 +29,7 @@ flowchart TB
     end
     subgraph BASIC["01_Basic: build each code yourself"]
         direction LR
-        M1["001 Repetition Code"] --> M2["002 Shor Code"] --> M3["003 Steane Code"] --> M4["004 Surface Code<br/>(by hand, Qiskit)"] --> M5["005 Surface Code Stim<br/>(same code, Stim)"] --> M7["007 QLDPC Code"]
+        M1["001 Repetition Code"] --> M2["002 Shor Code"] --> M3["003 Steane Code"] --> M4["004 Surface Code<br/>(by hand, Qiskit)"] --> M5["005 Surface Code Stim<br/>(same code, Stim)"] --> M7["007 BB Code<br/>(a qLDPC code)"]
         M3 -.-> M6["006 Color Code"]
         M5 -.-> M6
     end
@@ -59,7 +59,7 @@ Solid boxes are ready exercises. Dashed boxes are being rebuilt into the exercis
 | ✅ | [004 Surface Code](01_Basic/004_Surface_Code/README.md) | Stabilizer circuits, repeated QEC rounds, decoding graph, minimum-weight matching | Qiskit, NetworkX | Single error: NE 1081, CE 8919, UE 0. LER at p = 0.01: 0.0094 (memory Z), 0.0094 (memory X) | [Parity-check matrix H](https://github.com/dongwhee-kim/ECC-exercise/tree/main/01_Basic/04_G_H_Matrix_transformation) |
 | 🔧 | [005 Surface Code Stim](01_Basic/005_Surface_Code_Stim/README.md) | The rotated surface code in Stim; LER vs. physical error rate for several distances (threshold) | Stim, PyMatching, sinter | Threshold plot | |
 | 🆕 | [006 Color Code](01_Basic/006_Color_Code/README.md) | Planned | | | |
-| 🔧 | [007 QLDPC Code](01_Basic/007_QLDPC_Code/README.md) | Being rewritten: the [[144, 12, 12]] bivariate bicycle code built from its two polynomials | Stim, BP-OSD | | [CRC code](https://github.com/dongwhee-kim/ECC-exercise/tree/main/01_Basic/05_CRC_code) (a cyclic shift is a circulant matrix) |
+| ✅ | [007 BB Code](01_Basic/007_BB_Code/README.md) | A qLDPC code: bivariate bicycle codes of Bravyi et al. (Nature 2024) built by hand from two polynomials; their syndrome extraction circuit in Stim, decoded with BP-OSD, against 12 surface code patches | Stim, BP-OSD (ldpc), PyMatching | [[72,12,6]] at p = 0.001: LER 2.5e-4 with 144 qubits vs 1.2e-3 with 852 (12 surface code patches, d = 6) | [CRC code](https://github.com/dongwhee-kim/ECC-exercise/tree/main/01_Basic/05_CRC_code) (a cyclic shift is a circulant matrix) |
 
 Until 005 is rebuilt, start it with its two reading steps: [01 Stim Tutorial](01_Basic/005_Surface_Code_Stim/01_Stim_Tutorial/README.md) and [02 Stim Structure](01_Basic/005_Surface_Code_Stim/02_Stim_Structure/README.md).
 

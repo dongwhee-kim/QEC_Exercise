@@ -45,7 +45,7 @@ Every code in 01_Basic is built from the same few ideas. This chapter collects t
 | [003](../../01_Basic/003_Steane_Code/README.md) | Steane | 7 | 1 | 3 | 3 + 3 |
 | [004](../../01_Basic/004_Surface_Code/README.md) | Regular surface code | 13 | 1 | 3 | 6 + 6 |
 | [005](../../01_Basic/005_Surface_Code_Stim/README.md) | Rotated surface code | 9 | 1 | 3 | 4 + 4 |
-| [007](../../01_Basic/007_QLDPC_Code/README.md) | Bivariate bicycle (BB) | 144 | 12 | 12 | 72 + 72 (rank 66 + 66) |
+| [007](../../01_Basic/007_BB_Code/README.md) | Bivariate bicycle (BB) | 144 | 12 | 12 | 72 + 72 (rank 66 + 66) |
 
 ## Check Yourself
 <details>
