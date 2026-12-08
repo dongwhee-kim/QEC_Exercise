@@ -6,6 +6,8 @@ def get_stabilizer_and_decoding_maps():
     """
     Defines the stabilizer connectivity and the mapping for the decoding graph.
     This corresponds to a specific surface code layout (e.g., rotated surface code 13-qubit).
+    [CORRECTED 2026-12-07] The line above should read: the d=3 regular (unrotated) surface code,
+    13 data qubits, 6 X- and 6 Z-ancillas (a rotated d=3 code has 9 data qubits).
     """
     z_stabilizers = {
         'c_z[0]': ('d[0]', 'd[1]', 'd[3]'),
@@ -50,8 +52,17 @@ def get_stabilizer_and_decoding_maps():
 # [FIX 2026-12-07] Rewritten (previous version commented out at the end of this file):
 #   * One node layer per detector layer. There are num_rounds + 1 layers: one per syndrome
 #     round, plus the final layer computed from the data readout.
-#   * Boundary edges exist in EVERY layer. A data error on the lattice boundary can happen in
+#   * Boundary edges exist in EVERY round layer. A data error on the lattice boundary can happen in
 #     any round; the previous version connected only the final round to the boundary.
+#   * [CHANGED 2026-12-07, evening] The final layer (from the data readout) has NO spatial or boundary
+#     edges, only temporal edges to layer num_rounds - 1. In this error model a data error is injected
+#     right before a round, so it flips the detectors of that round's layer only; no data error happens
+#     between the last round and the readout. With the extra final-layer edges the decoder could match
+#     with events the error model never produces. Without them this graph is the graph of Stim's
+#     detector error model for the same circuit, and on every sampled shot this decoder finds a
+#     matching of the same total weight as PyMatching. The two LERs still differ a little (about 0.010
+#     vs 0.0115 at p = 0.01) because, when two matchings tie in weight, networkx and PyMatching may
+#     pick different ones.
 def create_decoding_graph(num_layers, num_ancillas, spatial_edges, boundary_map, p_data, p_meas):
     """
     Creates the space-time decoding graph for MWPM.
@@ -80,8 +91,9 @@ def create_decoding_graph(num_layers, num_ancillas, spatial_edges, boundary_map,
     G.add_node(boundary_node)
 
     # 1. Spatial edges (a data qubit error between two ancillas)
-    # Add edges within each layer
-    for r in range(num_layers):
+    # Add edges within each round layer (not the final readout layer, see the note above)
+    # for r in range(num_layers):
+    for r in range(num_layers - 1):
         offset = r * num_nodes_per_layer
         for u_raw, v_raw in spatial_edges:
             u, v = min(u_raw, v_raw), max(u_raw, v_raw)
@@ -96,8 +108,9 @@ def create_decoding_graph(num_layers, num_ancillas, spatial_edges, boundary_map,
             G.add_edge(a + offset1, a + offset2, weight=w_temporal, type='temporal', qubits=())
 
     # 3. Boundary edges (a data qubit error on the lattice boundary)
-    # Connect every boundary ancilla, in EVERY layer, to the single boundary node
-    for r in range(num_layers):
+    # Connect every boundary ancilla, in EVERY round layer, to the single boundary node
+    # for r in range(num_layers):
+    for r in range(num_layers - 1):
         offset = r * num_nodes_per_layer
         for a_idx in range(num_ancillas):
             if a_idx in boundary_map:

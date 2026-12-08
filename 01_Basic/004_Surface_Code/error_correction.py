@@ -5,7 +5,7 @@ import itertools
 def get_stabilizer_and_decoding_maps():
     """
     Defines the stabilizer connectivity and the mapping for the decoding graph.
-    This corresponds to a specific surface code layout (e.g., rotated surface code 13-qubit).
+    This corresponds to the d=3 regular (unrotated) surface code: 13 data qubits, 6 X- and 6 Z-ancillas.
     """
     z_stabilizers = {
         'c_z[0]': ('d[0]', 'd[1]', 'd[3]'),
@@ -46,19 +46,29 @@ def get_stabilizer_and_decoding_maps():
         x_spatial_map, x_boundary_map
     )
 
-# --- Create Decoding Graph (with a single boundary node) ---
-def create_decoding_graph(num_rounds, num_ancillas, spatial_edges, boundary_map, p_data, p_meas):
+# --- Create Decoding Graph (space-time graph with a single boundary node) ---
+def create_decoding_graph(num_layers, num_ancillas, spatial_edges, boundary_map, p_data, p_meas):
     """
     Creates the space-time decoding graph for MWPM.
-    
+
+    Layers: one per syndrome round (layers 0 .. num_layers-2), plus the final layer computed from the
+    data readout (layer num_layers-1). num_layers = num_rounds + 1.
+    Node index of (layer r, ancilla a) = r * num_ancillas + a.
+    Boundary node index = num_layers * num_ancillas.
+
+    Edge attributes (used later by the correction step):
+        spatial : G.add_edge(u, v, weight=w_spatial,  type='spatial',  qubits=((a_i, a_j),))
+        temporal: G.add_edge(u, v, weight=w_temporal, type='temporal', qubits=())
+        boundary: G.add_edge(u, boundary_node, weight=w_boundary_edge, type='boundary', qubits=((a,),))
+
     Args:
-        num_rounds (int): Number of syndrome measurement rounds (T).
+        num_layers (int): Number of detector layers (num_rounds + 1).
         num_ancillas (int): Number of ancilla qubits (N_a).
         spatial_edges (list): List of tuples (a_i, a_j) representing spatial connections.
         boundary_map (dict): Map from boundary ancilla index to data qubit index.
         p_data (float): Data qubit error probability.
         p_meas (float): Measurement error probability.
-        
+
     Returns:
         nx.Graph: The decoding graph.
     """
@@ -66,11 +76,14 @@ def create_decoding_graph(num_rounds, num_ancillas, spatial_edges, boundary_map,
     w_spatial = -np.log(p_data) if p_data > 0 else float('inf')
     w_temporal = -np.log(p_meas) if p_meas > 0 else float('inf')
     w_boundary_edge = -np.log(p_data) if p_data > 0 else float('inf') # Boundary edge weight
-    
-    num_nodes_per_round = num_ancillas
-    
-    # 1. Spatial edges
-    # Add edges within each time slice (round)
+
+    num_nodes_per_layer = num_ancillas
+    boundary_node = num_layers * num_nodes_per_layer # The single boundary node
+    G.add_node(boundary_node)
+
+    # 1. Spatial edges (a data qubit error between two ancillas)
+    # Add edges within each ROUND layer. The final layer (data readout) gets none: in this error model
+    # a data error happens right before a round, so it only flips detectors in that round's layer.
     ######################################
     ######################################
 
@@ -80,9 +93,9 @@ def create_decoding_graph(num_rounds, num_ancillas, spatial_edges, boundary_map,
 
     ######################################
     ######################################
-            
-    # 2. Temporal edges
-    # Add edges connecting the same ancilla across different time slices
+
+    # 2. Temporal edges (a measurement error)
+    # Connect the same ancilla in consecutive layers (including the last round and the final layer)
     ######################################
     ######################################
 
@@ -93,8 +106,8 @@ def create_decoding_graph(num_rounds, num_ancillas, spatial_edges, boundary_map,
     ######################################
     ######################################
 
-    # 3. Boundary edges
-    # Connect nodes in the final round to a single boundary node
+    # 3. Boundary edges (a data qubit error on the lattice boundary)
+    # Connect every boundary ancilla, in every ROUND layer, to the single boundary node
     ######################################
     ######################################
 
@@ -104,7 +117,7 @@ def create_decoding_graph(num_rounds, num_ancillas, spatial_edges, boundary_map,
 
     ######################################
     ######################################
-        
+
     return G
 
 # --- Calculate Syndrome from Final Result Bits ---
@@ -113,7 +126,7 @@ def calculate_syndrome_from_res(res_bits, stabilizers_map, num_ancillas):
     Calculates the final syndrome by measuring stabilizers on the final data qubit state (res_bits).
     """
     final_syndrome = np.zeros(num_ancillas, dtype=int)
-    
+
     ######################################
     ######################################
 
@@ -123,22 +136,58 @@ def calculate_syndrome_from_res(res_bits, stabilizers_map, num_ancillas):
 
     ######################################
     ######################################
-        
+
     return final_syndrome
 
+# --- Minimum Weight Perfect Matching on the Decoding Graph ---
+def match_defects(graph, defect_nodes, boundary_node):
+    """
+    Pairs up the defects with minimum total weight and returns the set of decoding-graph edges
+    (u, v) with u < v that the correction uses.
+
+    Hints:
+      * An odd number of defects cannot be paired: add the boundary node once.
+      * Build a complete graph K on the defects; the weight of (u, v) is the shortest-path length in `graph`.
+      * nx.min_weight_matching(K) gives the pairs. Walk each pair's shortest path in `graph`.
+      * An edge used by two paths cancels (two corrections on the same qubit undo each other):
+        toggle edges in the set (XOR) instead of only adding them.
+    """
+    ######################################
+    ######################################
+
+
+    ############# Fill the code ##########
+
+
+    ######################################
+    ######################################
+
+    return used_edges
+
 # --- Main Reporting Function ---
+# A memory experiment protects ONE basis:
+#   * basis='Z': data start in |0...0> and are read out in the Z basis. Every Z stabilizer is known
+#     at the start (+1) and can be recomputed from the readout at the end, so the Z-stabilizer
+#     detectors are well defined in every layer. X errors flip the readout, and the logical result
+#     is the parity of Z_L = Z(d2) Z(d7) Z(d12).
+#   * basis='X': the mirror image (|+...+>, X-basis readout, X stabilizers, X_L = X(d0) X(d1) X(d2)).
+# The other stabilizer type starts with random outcomes and is not read out at the end, so it is not
+# used here; it is decoded in the experiment of the other basis.
 def run_error_correction_and_reporting(
     measured_string, num_rounds, num_data_qubits, num_x_ancillas, num_z_ancillas,
     spatial_edges_z, spatial_edges_x, prob_data_x, prob_data_z, prob_meas_z, prob_meas_x,
     injected_error_group, injected_data_flip_index, injected_ancilla_flip_index,
-    enable_debug_printing=False): 
-    
-    (z_stabilizers, x_stabilizers, 
-     z_spatial_map, z_boundary_map, 
+    basis='Z',
+    enable_debug_printing=False):
+
+    (z_stabilizers, x_stabilizers,
+     z_spatial_map, z_boundary_map,
      x_spatial_map, x_boundary_map) = get_stabilizer_and_decoding_maps()
-    
+
     # --- 1. Parsing ---
-    # Parse the long measurement string into separate arrays
+    # Parse the long measurement string into separate arrays: sx_bits, sz_bits, res_bits
+    # Qiskit order: 'sx[17]...sx[0] sz[17]...sz[0] res[12]...res[0]' (index 0 is the RIGHTMOST bit)
+    # Output order: sx_bits[r * num_x_ancillas + a], sz_bits[r * num_z_ancillas + a], res_bits[q]
     ######################################
     ######################################
 
@@ -150,19 +199,7 @@ def run_error_correction_and_reporting(
     ######################################
 
     # --- 2. 2D Transformation ---
-    # Reshape the 1D syndrome arrays into 2D (round, ancilla_index)
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-    
-    # --- 3. Defect Calculation (Bulk) ---
-    # Defects are the XOR between consecutive syndrome measurements
+    # Reshape the 1D syndrome arrays into 2D (round, ancilla_index): sz_syndromes, sx_syndromes
     ######################################
     ######################################
 
@@ -173,7 +210,27 @@ def run_error_correction_and_reporting(
     ######################################
     ######################################
 
-    # --- 4. Boundary Defect Calculation ---
+    # --- 3. Select the stabilizer type that protects this memory basis ---
+    if basis == 'Z':
+        # Z stabilizers detect X errors; X errors flip Z-basis readouts
+        syndromes, stabilizers, num_ancillas = sz_syndromes, z_stabilizers, num_z_ancillas
+        spatial_edges, spatial_map, boundary_map = spatial_edges_z, z_spatial_map, z_boundary_map
+        p_data, p_meas = prob_data_x, prob_meas_z
+        logical_support = [2, 7, 12]  # Z_L = Z(d2) Z(d7) Z(d12)
+    elif basis == 'X':
+        # X stabilizers detect Z errors; Z errors flip X-basis readouts
+        syndromes, stabilizers, num_ancillas = sx_syndromes, x_stabilizers, num_x_ancillas
+        spatial_edges, spatial_map, boundary_map = spatial_edges_x, x_spatial_map, x_boundary_map
+        p_data, p_meas = prob_data_z, prob_meas_x
+        logical_support = [0, 1, 2]   # X_L = X(d0) X(d1) X(d2)
+    else:
+        raise ValueError(f"basis must be 'Z' or 'X', got {basis!r}")
+
+    # --- 4. Defects (detection events): num_rounds + 1 layers ---
+    # Layer 0: round 0 vs the known start value 0
+    # Layer r (1 <= r < T): round r vs round r-1
+    # Layer T: syndrome recomputed from the final data readout (final_syndrome) vs round T-1
+    # Output: num_layers, final_syndrome, defects (array of shape (num_layers, num_ancillas))
     ######################################
     ######################################
 
@@ -184,45 +241,9 @@ def run_error_correction_and_reporting(
     ######################################
     ######################################
 
-    # --- 5. MWPM Graph Creation (Total Parity Check) ---
-    
-    # Z-Graph (for correcting X-errors)
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-    
-    # 1. Add bulk defects (from R0, R1, ..., R_T-1)
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-    
-    # 2. Add final boundary defects
-    # (final_z_defects are the defects between R_T-1 and res_bits)
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-            
-    # Find the minimum weight perfect matching
-    
-    # Convert the matching on K_z back to a set of edges on the original z_graph
+    # --- 5. MWPM on the decoding graph ---
+    # Build the graph, list the defect nodes (node = layer * num_ancillas + ancilla), call match_defects
+    # Output: graph, defect_nodes, matching (set of edges)
     ######################################
     ######################################
 
@@ -233,90 +254,9 @@ def run_error_correction_and_reporting(
     ######################################
     ######################################
 
-    # X-Graph (for correcting Z-errors)
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-
-    # 1. Add bulk defects (R0, R1, ...)
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-
-    # 2. Add final boundary defects
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-            
-    # Check parity. If odd, pair one with the boundary.
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################)
-
-    # Create the complete graph K_x for matching
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-        
-    # Find the minimum weight perfect matching
-    
-    # Convert the matching on K_x back to a set of edges on the original x_graph
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-
-    # --- 6. Apply Correction ---
-    # We apply Z-error corrections to the *syndrome* (or defect), not the res_bits
-    
-    # Z-Graph (X-Error) Correction -> Flips res_bits
-    ######################################
-    ######################################
-
-
-    ############# Fill the code ##########
-
-
-    ######################################
-    ######################################
-
-    # X-Graph (Z-Error) Correction -> Flips the final_x_syndrome
-    # We are tracking the *logical* Z error, which is detected by the final X-stabilizers
+    # --- 6. Apply Correction (flip the readout bits of the corrected data qubits) ---
+    # spatial edge -> spatial_map, boundary edge -> boundary_map, temporal edge -> nothing to flip
+    # Output: corrected_res_bits
     ######################################
     ######################################
 
@@ -328,7 +268,13 @@ def run_error_correction_and_reporting(
     ######################################
 
     # --- 7. Error Reporting ---
-    
+
+    no_error_injected = (injected_error_group == 'Data' and injected_data_flip_index is None) or \
+                          (injected_error_group == 'Measurement' and injected_ancilla_flip_index is None)
+
+    # Logical error if the corrected readout still violates a stabilizer, or if the logical
+    # operator's parity (start value 0) is flipped.
+    # Output: corrected_final_syndrome, logical_parity, logical_error_detected
     ######################################
     ######################################
 
@@ -338,66 +284,26 @@ def run_error_correction_and_reporting(
 
     ######################################
     ######################################
-    
-    """
+
     # --- Debug Printing ---
     if enable_debug_printing and logical_error_detected:
-        print("--- 🐞 DECODER INTERNAL DUMP (UE) 🐞 ---")
-        
-        injected_error_details = "None"
-        if injected_error_group == 'Data' and injected_data_flip_index is not None:
-            injected_error_details = f"Data d[{injected_data_flip_index}]"
-        elif injected_error_group == 'Measurement' and injected_ancilla_flip_index is not None:
-            # Assuming measurement error is always injected at R0 for this debug print
-            injected_error_details = f"Meas (R0) Anc[{injected_ancilla_flip_index}]"
-        print(f"DEBUG: Injected Error: {injected_error_details}")
-
-        print(f"Parsed sx_bits (R0...R{num_rounds-1}): {sx_bits}")
-        print(f"Parsed sz_bits (R0...R{num_rounds-1}): {sz_bits}")
-        print(f"Parsed res_bits: {res_bits}")
-        print(f"X-Defects (R0..R{num_rounds-1}): {x_defects.T}")
-        print(f"Z-Defects (R0..R{num_rounds-1}): {z_defects.T}")
-        print(f"Final X-Defects: {final_x_defects}")
-        print(f"Final Z-Defects: {final_z_defects}")
-
-        # Recalculate defect nodes for printing (as they were modified by parity check)
-        debug_x_nodes = []
-        for r in range(num_rounds):
-            for a in range(num_x_ancillas):
-                if x_defects[r, a] == 1: debug_x_nodes.append(r*num_x_ancillas+a)
-        for a in range(num_x_ancillas):
-            if final_x_defects[a] == 1: debug_x_nodes.append((num_rounds-1)*num_x_ancillas+a)
-        if len(debug_x_nodes) % 2 == 1: debug_x_nodes.append(x_boundary_node)
-        
-        debug_z_nodes = []
-        for r in range(num_rounds):
-            for a in range(num_z_ancillas):
-                if z_defects[r, a] == 1: debug_z_nodes.append(r*num_z_ancillas+a)
-        for a in range(num_z_ancillas):
-            if final_z_defects[a] == 1: debug_z_nodes.append((num_rounds-1)*num_z_ancillas+a)
-        if len(debug_z_nodes) % 2 == 1: debug_z_nodes.append(z_boundary_node)
-
-        print(f"X-Defect Nodes (for MWPM): {debug_x_nodes}")
-        print(f"Z-Defect Nodes (for MWPM): {debug_z_nodes}")
-        
-        print(f"X-Matching (edges): {x_matching}")
-        print(f"Z-Matching (edges): {z_matching}")
-        print(f"Original res_bits: {np.array(res_bits)}")
+        print(f"--- DECODER INTERNAL DUMP (UE, basis {basis}) ---")
+        print(f"Injected: group={injected_error_group}, data={injected_data_flip_index}, ancilla={injected_ancilla_flip_index}")
+        print(f"Syndromes (rounds x ancillas):\n{syndromes}")
+        print(f"Final syndrome from readout: {final_syndrome}")
+        print(f"Defects (layers x ancillas):\n{defects}")
+        print(f"Defect nodes: {defect_nodes}")
+        print(f"Matching (edges): {sorted(matching)}")
+        print(f"res_bits:           {np.array(res_bits)}")
         print(f"Corrected res_bits: {corrected_res_bits}")
-        print(f"Corrected X-Syndrome: {corrected_final_x_syndrome} (Any={any(corrected_final_x_syndrome)})")
-        print(f"Corrected Z-Syndrome: {corrected_final_z_syndrome} (Any={any(corrected_final_z_syndrome)})")
-        print(f"Logical X Parity (Z_L): {logical_x_error_parity}")
-        print(f"-> Result: logical_x_error: {logical_x_error_detected}, logical_z_error: {logical_z_error_detected}")
+        print(f"Logical parity: {logical_parity}")
         print("---------------------------------------")
     # --- [END DEBUG] ---
-    """
-    
+
+
     if no_error_injected and not logical_error_detected:
         return 'NE' # No Error (No error injected, no logical error detected)
     elif not no_error_injected and not logical_error_detected:
         return 'CE' # Correctable Error (Error injected, no logical error detected)
-    elif logical_error_detected:
-        return 'UE' # Uncorrectable Error (Logical error detected, regardless of injection)
     else:
-        # This case (no_error_injected and logical_error_detected) should be covered by 'UE'
-        return 'UE' 
+        return 'UE' # Uncorrectable Error (Logical error detected, regardless of injection)

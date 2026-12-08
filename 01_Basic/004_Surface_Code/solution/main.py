@@ -25,7 +25,37 @@ def combine_status(statuses):
         return 'UE'
     return statuses[0] # same injected error in both experiments -> both 'NE' or both 'CE'
 
+# [ADDED 2026-12-07] Syndrome check (see the docstring).
+def syndrome_check(simulator, num_rounds):
+    """
+    Step check before the Monte-Carlo tests: inject ONE known error and print the syndrome history.
+    The single error test cannot catch a wrong stabilizer circuit on its own (e.g., a reversed CNOT in
+    the X-stabilizer circuit makes every X syndrome 0, and the final readout still corrects one error),
+    so compare these rows with the expected ones:
+      memory Z, X error on d[4] before round 1 -> sz rows: 000000, 010100, 010100 (c_z[1], c_z[3])
+      memory X, Z error on d[4] before round 1 -> sx rows: 000000, 011000, 011000 (c_x[1], c_x[2])
+    Each row lists ancillas 0..5 from left to right.
+    """
+    for basis, error_type, reg_name in [('Z', 'X', 'sz'), ('X', 'Z', 'sx')]:
+        qc = generate_circuit.generate_circuit_func(basis)
+        qc.barrier()
+        for round_idx in range(num_rounds):
+            if round_idx == 1:
+                error_injection.error_injection_single_qubit_error_func(qc, 4, error_type)
+            syndrome_extraction.syndrome_extraction_func(qc, round_idx)
+        result_report.result_report_func(qc, basis)
+        measured_string = list(simulator.run(qc, shots=1).result().get_counts().keys())[0]
+        sx_string, sz_string, res_string = measured_string.split(" ")  # Qiskit order: 'sx sz res'
+        bits = (sx_string if reg_name == 'sx' else sz_string)[::-1]  # index 0 first
+        rows = [bits[6 * r: 6 * r + 6] for r in range(num_rounds)]
+        print(f"Memory-{basis}, {error_type} error on d[4] before round 1 -> {reg_name} per round: {', '.join(rows)}")
+
 def main():
+    # [ADDED 2026-12-07] Fixed seed so that the Answer in README.md can be reproduced exactly.
+    # All injected errors come from Python's `random`; AerSimulator's own randomness only affects the
+    # round-0 outcomes of the stabilizer type that the decoder does not use in that experiment.
+    random.seed(2026)
+
     # 0. Setup (weight = -ln(p))
     d=3 # code distance
     error_report = {'NE':0, 'CE':0, 'UE':0} # No Error (NE) / Correctable Error (CE) / Uncorrectable Error (UE)
@@ -70,6 +100,10 @@ def main():
     end_index_x_graph = [1, 3, 2, 4, 5, 4, 5]
     spatial_edges_x = list(zip(start_index_x_graph, end_index_x_graph))
     
+    # [ADDED 2026-12-07] Syndrome check before the Monte-Carlo tests
+    print("\n--- Syndrome Check (one known error) ---")
+    syndrome_check(simulator, num_rounds)
+
     print(f"\n--- Test Correction Capabiliy (Single Error Injection) ---")
     print(f"Running {num_trials} trials for single error correction capability.")
 
@@ -164,10 +198,21 @@ def main():
 
 
     # --- [LER Test Start] ---
+    # [ADDED 2026-12-07] The LER test uses its own error model. At the rates above (0.001 / 0.01) a
+    # logical error happens about once per 8,000 trials per experiment (Stim + PyMatching: 1.4e-4 / 1.1e-4),
+    # far too rare to count in a short run. Every error rate is raised to 0.01, so 3,000 trials per
+    # experiment give about 30 logical errors. The decoder weights (-ln p) follow the same rates.
+    num_trials = 3000
+    prob_data_x = 0.01
+    prob_data_z = 0.01
+    prob_meas_z = 0.01
+    prob_meas_x = 0.01
+
     print("\n--- Test Logical Error Rate (LER) (d=3) ---")
     print(f"Running {num_trials} trials with probabilistic errors.")
     print(f"Using {num_rounds} syndrome rounds.")
-    
+    print(f"Error model for the LER test: p_data_x = p_data_z = {prob_data_x}, p_meas_z = p_meas_x = {prob_meas_z}")
+
     # error_report_ler = {'NE':0, 'CE':0, 'UE':0} # Reset report for LER test
     # [CHANGED 2026-12-07] One report per memory experiment (basis). Each basis is its own experiment
     # with its own random errors, like two separate runs on hardware.

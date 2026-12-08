@@ -31,7 +31,7 @@
 > 🆚 
 > 🟧 **Clifford ($\pi/4$)**: **Do not need to be executed on Hardware**. Tracking **basis change** $\rightarrow$ Hardware measures in the **rotated basis**
 
-![Non_Clifford_Conversion_Clifford_Magic_State](images/Non_Clifford_Conversion_Clifford_Magic_State.png)
+![Non_Clifford_Conversion_Clifford_Magic_State](images/README/Non_Clifford_Conversion_Clifford_Magic_State.png)
 - Non-Clifford PPRs = Magic State + PPMs (Figure 7 of **[1]**)
 - Magic State $$|m\rangle = \frac{1}{\sqrt{2}} \left( |0\rangle + e^{i\pi/4}|1\rangle \right)$$
 
@@ -42,7 +42,7 @@
         - Issue: Significantly **more physical qubits** are needed per logical qubit.
 - Solution: Lattice-Surgery can enable error-corrected logical operations with significantly lower space overhead and comparable time requirements **[1, 6, 7]**.
 
-![Lattice_Surgery_Merge_Split](images/Lattice_Surgery_Merge_Split.png)
+![Lattice_Surgery_Merge_Split](images/README/Lattice_Surgery_Merge_Split.png)
 - Fundamental operations - **Lattice Merging and Lattice Splitting (Figure 3 of [9])**
 - **Key point: By physically merging the boundaries of two logical qubit patches, we can extract the eigenvalue (parity) of their joint Pauli operators.**
 

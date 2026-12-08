@@ -18,31 +18,21 @@ def syndrome_extraction_func(qc, round_idx):
     qc.h(cx[4]) # c_x[4]
     qc.h(cx[5]) # c_x[5]
 
-    qc.cx(d[0], cx[0]) # (d[0] -> c_x[0])
-    qc.cx(d[3], cx[0]) # (d[3] -> c_x[0])
-    qc.cx(d[5], cx[0]) # (d[5] -> c_x[0])
+    # CNOTs between each X-ancilla and its data qubits.
+    # Look at the X Stabilizer Circuit in images/Z_X_Stabilizer_Circuit.png:
+    # which qubit is the CNOT control, the ancilla or the data qubit?
+    # c_x[0]: d[0], d[3], d[5]      c_x[1]: d[1], d[3], d[4], d[6]
+    # c_x[2]: d[2], d[4], d[7]      c_x[3]: d[5], d[8], d[10]
+    # c_x[4]: d[6], d[8], d[9], d[11]      c_x[5]: d[7], d[9], d[12]
+    ######################################
+    ######################################
 
-    qc.cx(d[1], cx[1])
-    qc.cx(d[3], cx[1])
-    qc.cx(d[4], cx[1])
-    qc.cx(d[6], cx[1])
 
-    qc.cx(d[2], cx[2])
-    qc.cx(d[4], cx[2])
-    qc.cx(d[7], cx[2])
+    ############# Fill the code ##########
 
-    qc.cx(d[5], cx[3])
-    qc.cx(d[8], cx[3])
-    qc.cx(d[10], cx[3])
 
-    qc.cx(d[6], cx[4])
-    qc.cx(d[8], cx[4])
-    qc.cx(d[9], cx[4])
-    qc.cx(d[11], cx[4])
-
-    qc.cx(d[7], cx[5])
-    qc.cx(d[9], cx[5])
-    qc.cx(d[12], cx[5])
+    ######################################
+    ######################################
 
     qc.h(cx[0]) # c_x[0]
     qc.h(cx[1]) # c_x[1]

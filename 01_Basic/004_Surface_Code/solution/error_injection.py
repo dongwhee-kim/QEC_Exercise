@@ -5,6 +5,7 @@ import random
 # --- Example: Single Data Qubit Error ---
 # single data qubit error 'or' single measurement error
 # error injection only round_idx=0
+# [CHANGED 2026-12-07] main.py now picks the round at random (error_round); the examples below use round 0.
 
 # e.g., d[5] bit flip (X error) at round=0
 # round0: c_z[2] = 0 -> 1 (change!)

@@ -4,7 +4,7 @@ import random
 
 # --- Example: Single Data Qubit Error ---
 # single data qubit error 'or' single measurement error
-# error injection only round_idx=0
+# a single error happens right before one round (main.py picks the round at random; the examples use round 0)
 
 # e.g., d[5] bit flip (X error) at round=0
 # round0: c_z[2] = 0 -> 1 (change!)

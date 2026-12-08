@@ -6,23 +6,26 @@ Data Z-Error (p_data_z):   0.001 (Weight: 6.908)
 Z-Meas Error (p_meas_z):  0.01 (Weight: 4.605)
 X-Meas Error (p_meas_x):  0.01 (Weight: 4.605)
 
+--- Syndrome Check (one known error) ---
+Memory-Z, X error on d[4] before round 1 -> sz per round: 000000, 010100, 010100
+Memory-X, Z error on d[4] before round 1 -> sx per round: 000000, 011000, 011000
+
 --- Test Correction Capabiliy (Single Error Injection) ---
 Running 100 trials for single error correction capability.
 
 --- Final Correction Report (Single Error Test) ---
 Total Trials: 100
-Results: {'NE': 5, 'CE': 95, 'UE': 0}
+Results: {'NE': 9, 'CE': 91, 'UE': 0}
 Success Rate (NE + CE): 100.00%
 Failure Rate (UE): 0.00%
 
 --- Test Logical Error Rate (LER) (d=3) ---
-Running 100 trials with probabilistic errors.
+Running 3000 trials with probabilistic errors.
 Using 3 syndrome rounds.
+Error model for the LER test: p_data_x = p_data_z = 0.01, p_meas_z = p_meas_x = 0.01
 
 --- LER Test Final Report ---
-Total Trials: 100
-Results: {'NE': 0, 'CE': 90, 'UE': 10}
-Logical Error Rate (LER) (UE / Trials): 0.100000
-Success Rate (NE + CE): 90.00%
-Failure Rate (UE): 10.00%
-
+Total Trials: 3000
+Memory-Z results: {'NE': 0, 'CE': 2973, 'UE': 27} -> LER_Z (UE / Trials): 0.0090
+Memory-X results: {'NE': 0, 'CE': 2971, 'UE': 29} -> LER_X (UE / Trials): 0.0097
+Average LER over both experiments: 0.0093
