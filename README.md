@@ -35,7 +35,8 @@ flowchart TB
     end
     subgraph APP["02_Application"]
         direction LR
-        A1["001 Stim Tutorial"] --> A2["002 Stim Structure"] --> A3["003 Stim Manual<br/>Error Injection"]
+        A1["001 Circuit-Level Noise"] --> A2["002 Noise:<br/>Superconducting"]
+        A1 --> A3["003 Noise:<br/>Trapped Ion (QCCDSim)"]
         A4["004 Lattice Surgery"] --> A5["005 Compilation"]
     end
     BG --> BASIC --> APP
@@ -60,14 +61,14 @@ Solid boxes are ready exercises. Dashed boxes are being rebuilt into the exercis
 | 🆕 | [006 Color Code](01_Basic/006_Color_Code/README.md) | Planned | | | |
 | 🔧 | [007 QLDPC Code](01_Basic/007_QLDPC_Code/README.md) | Being rewritten: the [[144, 12, 12]] bivariate bicycle code built from its two polynomials | Stim, BP-OSD | | [CRC code](https://github.com/dongwhee-kim/ECC-exercise/tree/main/01_Basic/05_CRC_code) (a cyclic shift is a circulant matrix) |
 
-Until 005 is rebuilt, read 02_Application 001 and 002 for the Stim basics before 005.
+Until 005 is rebuilt, start it with its two reading steps: [01 Stim Tutorial](01_Basic/005_Surface_Code_Stim/01_Stim_Tutorial/README.md) and [02 Stim Structure](01_Basic/005_Surface_Code_Stim/02_Stim_Structure/README.md).
 
 ### 02_Application
 | | Module | What it is |
 | :---: | :--- | :--- |
-| 🔧 | [001 Stim Tutorial](02_Application/001_Stim_Tutorial/README.md) | Stim's getting-started notebook as a script |
-| 🔧 | [002 Stim Structure](02_Application/002_Stim_Structure/README.md) | How a Stim surface code circuit is laid out: qubit coordinates, CNOT order, detectors |
-| 🔧 | [003 Stim Manual Error Injection](02_Application/003_Stim_Manual_Error_Injection/README.md) | Errors added to a Stim circuit by hand, one operation at a time |
+| ✅ | [001 Circuit-Level Noise](02_Application/001_Circuit_Level_Noise/README.md) | Reset, gate, measurement and idle errors added to a Stim circuit one operation at a time, checked exactly against Stim's built-in noise; LER of two noise models at the same $p$ |
+| 🆕 | [002 Noise: Superconducting](02_Application/002_Noise_Superconducting/README.md) | Device noise of Google Sycamore, Google Willow, IBM Miami and IBM Berlin: operation times, $T_1$/$T_2$ decoherence, LER and logical cycle time |
+| 🆕 | [003 Noise: Trapped Ion](02_Application/003_Noise_Trapped_Ion/README.md) | QCCD trapped-ion noise with the model of [QCCDSim](https://github.com/prakashmurali/QCCDSim): ion shuttling, millisecond QEC rounds, $T_1$/$T_2$ decoherence |
 | 🔧 | [004 Lattice Surgery](02_Application/004_Lattice_Surgery/README.md) | Reading notes: Pauli-based computation, lattice surgery, magic state distillation |
 | 🔧 | [005 Compilation](02_Application/005_Compilation/README.md) | Reading notes: the compilation pipeline (circuit, mapping, scheduling) |
 

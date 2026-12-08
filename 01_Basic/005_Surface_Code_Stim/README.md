@@ -5,6 +5,11 @@
 - Use **Google's Stim framework [3]** to generate stabilizer circuits, here Quantum Error Correction (QEC) circuits, and to sample their errors efficiently.
 - Perform **Monte-Carlo Simulation**: Analyze the **threshold** by plotting the **Logical Error Rate (LER)** against the **Physical Error Rate (p)** for various **code distance (d)**.
 
+# Steps (this module is being rebuilt)
+1. [01 Stim Tutorial](01_Stim_Tutorial/README.md): Stim basics.
+2. [02 Stim Structure](02_Stim_Structure/README.md): how a Stim surface code circuit is laid out (qubit coordinates, CNOT order, detectors).
+3. `main.py` (this folder): LER vs. physical error rate and the threshold.
+
 # Rotated Surface Code Parameters
 ![Rotated_Surface_Code_Parameters](images/Rotated_Surface_Code_Parameters.png)
 

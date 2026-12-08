@@ -1,0 +1,25 @@
+--- Part 1: exact check of your noise (detector error models) ---
+Check A: model-A settings vs Stim's built-in noise. Check B: model-B settings vs solution/.
+d=3, memory-Z: check A PASS, check B PASS, idle locations per QEC round: 20
+d=3, memory-X: check A PASS, check B PASS, idle locations per QEC round: 20
+d=5, memory-Z: check A PASS, check B PASS, idle locations per QEC round: 36
+d=5, memory-X: check A PASS, check B PASS, idle locations per QEC round: 36
+d=7, memory-Z: check A PASS, check B PASS, idle locations per QEC round: 52
+d=7, memory-X: check A PASS, check B PASS, idle locations per QEC round: 52
+
+--- Part 2: LER per logical cycle at p = 0.002 ---
+Model A: p_reset = 0.002, p_meas = 0.002, p_1q = 0.002, p_2q = 0.002, p_idle = 0, p_data_round = 0.002, flip_channel = X_ERROR
+Model B: p_reset = 0.002, p_meas = 0.002, p_1q = 0.0002, p_2q = 0.002, p_idle = 0.0002, p_data_round = 0, flip_channel = DEPOLARIZE1
+Sampling stops at 1000 logical errors or 10,000,000 shots.
+Model A, memory-Z, d=3: LER 3.100e-03 +- 8.8e-05 (1240 / 400000) PASS
+Model A, memory-Z, d=5: LER 1.026e-03 +- 3.2e-05 (1026 / 1000000) PASS
+Model A, memory-Z, d=7: LER 2.825e-04 +- 8.9e-06 (1017 / 3600000) PASS
+Model A, memory-X, d=3: LER 3.400e-03 +- 1.1e-04 (1020 / 300000) PASS
+Model A, memory-X, d=5: LER 1.126e-03 +- 3.5e-05 (1013 / 900000) PASS
+Model A, memory-X, d=7: LER 3.417e-04 +- 1.1e-05 (1025 / 3000000) PASS
+Model B, memory-Z, d=3: LER 1.609e-03 +- 4.8e-05 (1126 / 700000) PASS
+Model B, memory-Z, d=5: LER 4.152e-04 +- 1.3e-05 (1038 / 2500000) PASS
+Model B, memory-Z, d=7: LER 9.760e-05 +- 3.1e-06 (976 / 10000000) PASS
+Model B, memory-X, d=3: LER 1.737e-03 +- 5.4e-05 (1042 / 600000) PASS
+Model B, memory-X, d=5: LER 4.545e-04 +- 1.4e-05 (1000 / 2200000) PASS
+Model B, memory-X, d=7: LER 9.380e-05 +- 3.1e-06 (938 / 10000000) PASS
