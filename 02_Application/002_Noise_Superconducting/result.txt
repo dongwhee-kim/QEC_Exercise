@@ -1,0 +1,52 @@
+--- Part 1: device numbers (times in ns, error probabilities per QEC round) ---
+Google Sycamore (72-qubit): PASS
+  QEC round 921, idle time: data 785, ancilla 75
+  decoherence: data p_X = p_Y = 9.622e-03, p_Z = 3.291e-03; ancilla p_X = p_Y = 9.357e-04, p_Z = 3.127e-04
+  DD pulses per QEC round: 0 (error 0 x 0.0001 on each data qubit)
+Google Willow (105-qubit): PASS
+  QEC round 1108, idle time: data 940, ancilla 250
+  decoherence: data p_X = p_Y = 3.432e-03, p_Z = 1.821e-03; ancilla p_X = p_Y = 9.174e-04, p_Z = 4.851e-04
+  DD pulses per QEC round: 0 (error 0 x 0.0001 on each data qubit)
+IBM Miami: PASS
+  QEC round 3140, idle time: data 2496, ancilla 0
+  decoherence: data p_X = p_Y = 2.065e-03, p_Z = 3.286e-03; ancilla p_X = p_Y = 0.000e+00, p_Z = 0.000e+00
+  DD pulses per QEC round: 20 (error 20 x 0.0001 on each data qubit)
+IBM Berlin: PASS
+  QEC round 2800, idle time: data 2496, ancilla 0
+  decoherence: data p_X = p_Y = 1.878e-03, p_Z = 2.723e-03; ancilla p_X = p_Y = 0.000e+00, p_Z = 0.000e+00
+  DD pulses per QEC round: 20 (error 20 x 0.0001 on each data qubit)
+
+--- Part 2: check C, your decoherence and DD placement vs solution/ ---
+d=3, memory-X: check C PASS
+d=3, memory-Z: check C PASS
+d=5, memory-X: check C PASS
+d=5, memory-Z: check C PASS
+d=7, memory-X: check C PASS
+d=7, memory-Z: check C PASS
+
+--- Part 3: LER per logical cycle at p = 0.001 ---
+Sampling stops at 1000 logical errors or 10,000,000 shots.
+Google Sycamore (72-qubit), memory-X, d=3: LER 1.650e-02 +- 4.0e-04 (1650 / 100000), LCT 2.76 us PASS
+Google Sycamore (72-qubit), memory-X, d=5: LER 1.037e-02 +- 3.2e-04 (1037 / 100000), LCT 4.61 us PASS
+Google Sycamore (72-qubit), memory-X, d=7: LER 5.630e-03 +- 1.7e-04 (1126 / 200000), LCT 6.45 us PASS
+Google Sycamore (72-qubit), memory-Z, d=3: LER 2.897e-02 +- 5.3e-04 (2897 / 100000), LCT 2.76 us PASS
+Google Sycamore (72-qubit), memory-Z, d=5: LER 2.451e-02 +- 4.9e-04 (2451 / 100000), LCT 4.61 us PASS
+Google Sycamore (72-qubit), memory-Z, d=7: LER 1.679e-02 +- 4.1e-04 (1679 / 100000), LCT 6.45 us PASS
+Google Willow (105-qubit), memory-X, d=3: LER 4.707e-03 +- 1.2e-04 (1412 / 300000), LCT 3.32 us PASS
+Google Willow (105-qubit), memory-X, d=5: LER 1.852e-03 +- 5.6e-05 (1111 / 600000), LCT 5.54 us PASS
+Google Willow (105-qubit), memory-X, d=7: LER 5.516e-04 +- 1.7e-05 (1048 / 1900000), LCT 7.76 us PASS
+Google Willow (105-qubit), memory-Z, d=3: LER 6.575e-03 +- 1.8e-04 (1315 / 200000), LCT 3.32 us PASS
+Google Willow (105-qubit), memory-Z, d=5: LER 3.075e-03 +- 8.8e-05 (1230 / 400000), LCT 5.54 us PASS
+Google Willow (105-qubit), memory-Z, d=7: LER 1.059e-03 +- 3.3e-05 (1059 / 1000000), LCT 7.76 us PASS
+IBM Miami, memory-X, d=3: LER 5.600e-03 +- 1.7e-04 (1120 / 200000), LCT 9.42 us PASS
+IBM Miami, memory-X, d=5: LER 2.404e-03 +- 6.9e-05 (1202 / 500000), LCT 15.70 us PASS
+IBM Miami, memory-X, d=7: LER 8.038e-04 +- 2.5e-05 (1045 / 1300000), LCT 21.98 us PASS
+IBM Miami, memory-Z, d=3: LER 4.320e-03 +- 1.2e-04 (1296 / 300000), LCT 9.42 us PASS
+IBM Miami, memory-Z, d=5: LER 1.560e-03 +- 4.7e-05 (1092 / 700000), LCT 15.70 us PASS
+IBM Miami, memory-Z, d=7: LER 5.045e-04 +- 1.6e-05 (1009 / 2000000), LCT 21.98 us PASS
+IBM Berlin, memory-X, d=3: LER 4.820e-03 +- 1.3e-04 (1446 / 300000), LCT 8.40 us PASS
+IBM Berlin, memory-X, d=5: LER 1.982e-03 +- 5.7e-05 (1189 / 600000), LCT 14.00 us PASS
+IBM Berlin, memory-X, d=7: LER 5.994e-04 +- 1.9e-05 (1019 / 1700000), LCT 19.60 us PASS
+IBM Berlin, memory-Z, d=3: LER 3.910e-03 +- 1.1e-04 (1173 / 300000), LCT 8.40 us PASS
+IBM Berlin, memory-Z, d=5: LER 1.416e-03 +- 4.2e-05 (1133 / 800000), LCT 14.00 us PASS
+IBM Berlin, memory-Z, d=7: LER 4.036e-04 +- 1.3e-05 (1009 / 2500000), LCT 19.60 us PASS

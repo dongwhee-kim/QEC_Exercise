@@ -90,7 +90,7 @@ If the result differs from the above, please modify the code accordingly.
 # Additional Information
 - One fault inside the syndrome extraction circuit can flip detectors of two different ancillas in two different QEC rounds at once. The DEM lists such mechanisms, and the decoding graph that PyMatching builds from it gets diagonal edges, which the graph of 004 did not have.
 - Model A has no idle errors. Its data error at the start of every QEC round is the only error on data qubits that are not in a gate.
-- Apart from the flip errors of model A, every noise of models A and B treats X, Y and Z errors alike. The decoherence of 002 does not: Z errors are more likely than X errors. H turns a Z error into an X error, so such noise changes when it moves across H, and 002 has its own exact check.
+- Apart from the flip errors of model A, every noise of models A and B treats X, Y and Z errors alike. The decoherence of 002 does not: its X and Z errors have different rates. H turns a Z error into an X error, so such noise changes when it moves across H, and 002 has its own exact check.
 
 # References
 - **[1]** Kim, Dongwhee, Suhas Vittal, and Poulami Das. "DynaMite: Dynamic Measurement Scheduling To Accelerate Fault-Tolerant Quantum Programs." arXiv preprint arXiv:2611.05233 (2026).
