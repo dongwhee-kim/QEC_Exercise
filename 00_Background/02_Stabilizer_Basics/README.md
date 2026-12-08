@@ -35,7 +35,7 @@ Every code in 01_Basic is built from the same few ideas. This chapter collects t
 ## 2.6 Measuring a Stabilizer
 - **Z-type** (e.g., $Z \otimes Z \otimes Z \otimes Z$): ancilla in $|0\rangle$, a CNOT from each data qubit (control) to the ancilla (target), measure the ancilla.
 - **X-type** (e.g., $X \otimes X \otimes X \otimes X$): ancilla in $|0\rangle$, H, a CNOT from the ancilla (control) to each data qubit (target), H, measure the ancilla.
-- Both circuits are drawn in [3. QEC Cycle](../03_QEC_Cycle/README.md).
+- Both circuits are drawn in [3. QEC Round](../03_QEC_Round/README.md).
 
 ## Codes in 01_Basic
 | Module | Code | $n$ | $k$ | $d$ | Generators (X-type + Z-type) |
@@ -67,4 +67,4 @@ Entry $(i, j)$ counts, mod 2, the qubits shared by X-type generator $i$ and Z-ty
 </details>
 
 ---
-Previous: [1. Why QEC](../01_Why_QEC/README.md) | [Background index](../README.md) | Next: [3. QEC Cycle](../03_QEC_Cycle/README.md)
+Previous: [1. Why QEC](../01_Why_QEC/README.md) | [Background index](../README.md) | Next: [3. QEC Round](../03_QEC_Round/README.md)

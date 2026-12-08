@@ -1,6 +1,6 @@
 # Stim - Inspection Surface Code Structure (d = odd)
 
-This project generates and inspects the structure of an ideal (noise-free) rotated surface code circuit using Google's Stim library.
+This project generates and inspects the structure of an ideal (noise-free) rotated surface code circuit using Google's Stim framework.
 
 # Contents [ideal_surface_code.stim]
 

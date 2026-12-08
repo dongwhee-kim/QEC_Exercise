@@ -1,5 +1,5 @@
 --- Surface Code Monte Carlo Test (d=3) ---
-Using 3 syndrome rounds.
+Using 3 QEC rounds.
 --- Error Model (Probabilities) ---
 Data X-Error (p_data_x):   0.001 (Weight: 6.908)
 Data Z-Error (p_data_z):   0.001 (Weight: 6.908)
@@ -11,21 +11,21 @@ Memory-Z, X error on d[4] before round 1 -> sz per round: 000000, 010100, 010100
 Memory-X, Z error on d[4] before round 1 -> sx per round: 000000, 011000, 011000
 
 --- Test Correction Capabiliy (Single Error Injection) ---
-Running 100 trials for single error correction capability.
+Running 10000 trials for single error correction capability.
 
 --- Final Correction Report (Single Error Test) ---
-Total Trials: 100
-Results: {'NE': 9, 'CE': 91, 'UE': 0}
+Total Trials: 10000
+Results: {'NE': 1081, 'CE': 8919, 'UE': 0}
 Success Rate (NE + CE): 100.00%
 Failure Rate (UE): 0.00%
 
 --- Test Logical Error Rate (LER) (d=3) ---
-Running 3000 trials with probabilistic errors.
-Using 3 syndrome rounds.
+Running 10000 trials with probabilistic errors.
+Using 3 QEC rounds.
 Error model for the LER test: p_data_x = p_data_z = 0.01, p_meas_z = p_meas_x = 0.01
 
 --- LER Test Final Report ---
-Total Trials: 3000
-Memory-Z results: {'NE': 0, 'CE': 2973, 'UE': 27} -> LER_Z (UE / Trials): 0.0090
-Memory-X results: {'NE': 0, 'CE': 2971, 'UE': 29} -> LER_X (UE / Trials): 0.0097
-Average LER over both experiments: 0.0093
+Total Trials: 10000
+Memory-Z results: {'NE': 0, 'CE': 9906, 'UE': 94} -> LER_Z (UE / Trials): 0.0094
+Memory-X results: {'NE': 0, 'CE': 9906, 'UE': 94} -> LER_X (UE / Trials): 0.0094
+Average LER over both experiments: 0.0094

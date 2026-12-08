@@ -92,7 +92,7 @@ To measure the **$X_L \otimes X_L$** between two logical qubits, we merge and sp
 <img src="https://blog-assets.cloud.pennylane.ai/demos/tutorial_lattice_surgery/main/_assets/images/XX2.png?w=828" alt="Logical_X_Z_Operator_Merging" width="50%">
 
 - **Step 2: Merging**
-- Integration: Include the intermediate data qubits in the standard error correction cycles (measuring the new X and Z stabilizers).
+- Integration: Include the intermediate data qubits in the regular QEC rounds (measuring the new X and Z stabilizers).
 - Extraction: The two patches temporarily become one. The product of the newly formed stabilizers along this boundary (indicated by the red dots) corresponds exactly to the eigenvalue of $X_L \otimes X_L$.
 
 <img src="https://blog-assets.cloud.pennylane.ai/demos/tutorial_lattice_surgery/main/_assets/images/XX3.png?w=828" alt="Logical_X_Z_Operator_Merging" width="50%">
@@ -126,7 +126,7 @@ Now that we retrieved our measurement result $X_L \otimes X_L$, we want to resto
 
 - **Step 1: Patch Extension (Expanding the Qubit)**
 - Concept: Increase the physical footprint of the logical qubit.
-- Example (Extending Z-edge): Initialize an adjacent column of unused data qubits in $|0\rangle$ and run $d$ error correction cycles. The logical information now "slides" and encompasses this larger area.
+- Example (Extending Z-edge): Initialize an adjacent column of unused data qubits in $|0\rangle$ and run $d$ QEC rounds. The logical information now "slides" and encompasses this larger area.
 
 <img src="https://blog-assets.cloud.pennylane.ai/demos/tutorial_lattice_surgery/main/_assets/images/corner_moving.png?w=828" alt="Logical_X_Z_Operator_Merging" width="50%">
 
@@ -153,7 +153,7 @@ Now that we retrieved our measurement result $X_L \otimes X_L$, we want to resto
 - Centralized Model (one massive data region fed by multiple magic state factories)
 - Benchmark Setup
     - Target Algorithm: $10^8$ T-gate count (100M magic states needed) and $10^6$ T-depth (1M sequential T-steps).
-    - Hardware Assumptions: 1 Code Cycle = 1 µs. Physical error rate $p = 10^{-3}$ (noisy) or $p = 10^{-4}$ (clean).
+    - Hardware Assumptions: 1 QEC round (called a code cycle in **[1]**) = 1 µs. Physical error rate $p = 10^{-3}$ (noisy) or $p = 10^{-4}$ (clean).
     - Success Criterion: < 1% probability of a single error occurring across all $10^8$ T-gates (an extremely strict constraint).
 - 3-Step Design Blueprint
     - **Step 1: Select Distillation Protocol**

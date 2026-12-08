@@ -68,7 +68,11 @@ def main():
     num_data_qubits = 13
     num_x_ancillas = 6
     num_z_ancillas = 6
-    num_trials = 100 # Monte-Carlo Simulation
+    # num_trials = 100 # Monte-Carlo Simulation
+    # [CHANGED 2026-12-07] With seed 2026, 100 random trials injected only 66 of the 171 distinct single
+    # errors (13 data qubits x X/Z/Y x 3 rounds, 6 ancilla indices x X/Z/Y x 3 rounds); 1,000 missed 4;
+    # 10,000 inject all 171 at least once (counted by replaying the seed-2026 draws).
+    num_trials = 10000
     num_rounds = 3  # syndrome extraction round
     # Error Model
     prob_data_x = 0.001  # For Z-Decoding Graph (Space)
@@ -82,7 +86,9 @@ def main():
     Error_Types = ['X','Z','Y']
 
     print("--- Surface Code Monte Carlo Test (d=3) ---")
-    print(f"Using {num_rounds} syndrome rounds.")
+    # print(f"Using {num_rounds} syndrome rounds.")
+    # [CHANGED 2026-12-07] Accurate term: QEC round (= one syndrome extraction round).
+    print(f"Using {num_rounds} QEC rounds.")
 
     print("--- Error Model (Probabilities) ---")
     print(f"Data X-Error (p_data_x):   {prob_data_x} (Weight: {-np.log(prob_data_x):.3f})")
@@ -202,7 +208,10 @@ def main():
     # logical error happens about once per 8,000 trials per experiment (Stim + PyMatching: 1.4e-4 / 1.1e-4),
     # far too rare to count in a short run. Every error rate is raised to 0.01, so 3,000 trials per
     # experiment give about 30 logical errors. The decoder weights (-ln p) follow the same rates.
-    num_trials = 3000
+    # num_trials = 3000
+    # [CHANGED 2026-12-07] 10,000 trials per experiment give about 100 logical errors, a statistical
+    # uncertainty of about 10% on the LER (3,000 gave about 30, about 18%).
+    num_trials = 10000
     prob_data_x = 0.01
     prob_data_z = 0.01
     prob_meas_z = 0.01
@@ -210,7 +219,9 @@ def main():
 
     print("\n--- Test Logical Error Rate (LER) (d=3) ---")
     print(f"Running {num_trials} trials with probabilistic errors.")
-    print(f"Using {num_rounds} syndrome rounds.")
+    # print(f"Using {num_rounds} syndrome rounds.")
+    # [CHANGED 2026-12-07] Accurate term: QEC round (= one syndrome extraction round).
+    print(f"Using {num_rounds} QEC rounds.")
     print(f"Error model for the LER test: p_data_x = p_data_z = {prob_data_x}, p_meas_z = p_meas_x = {prob_meas_z}")
 
     # error_report_ler = {'NE':0, 'CE':0, 'UE':0} # Reset report for LER test

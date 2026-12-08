@@ -20,7 +20,9 @@
 - Code distance (d): 3
 - Num of syndrome extraction rounds: 3
 - Memory experiments: memory Z and memory X (both are run for every trial)
-- Monte-Carlo trials: 100 (single error test), 3,000 per memory experiment (LER test)
+- Monte-Carlo trials: 10,000 (single error test), 10,000 per memory experiment (LER test)
+    - **Single error test** (is the decoder correct?): every trial injects exactly one error at a random place. A d = 3 code corrects any single error, so UE must be 0: a UE means a bug, and the injected error tells you where. The 10,000 trials inject every one of the 171 distinct single errors (117 data errors, 54 measurement errors) at least once.
+    - **LER test** (how often does it fail?): random errors on every qubit in every round. Two or more errors can defeat even a correct decoder, so some trials fail, and the failure rate is the LER. 10,000 trials give about 100 failures per experiment, so the statistical uncertainty of the LER is about 10%.
 
 # Error Model
 ![Error_Model](images/Error_Model.png)
@@ -36,7 +38,7 @@
 
 3) Z Decoding Graph (with Weight)
 ![Z_Decoding_Graph](images/Z_Decoding_Graph.png)
-- Layers: one per syndrome round, plus a **final layer** computed from the data readout (the Z-stabilizer parities of the measured data qubits). A node is (layer, ancilla).
+- Layers: one per QEC round, plus a **final layer** computed from the data readout (the Z-stabilizer parities of the measured data qubits). A node is (layer, ancilla).
 - Spatial edge (same layer, weight $-\ln p_{data}$): a data qubit error. Every round layer also has **boundary edges** to one boundary node.
 - Temporal edge (same ancilla, consecutive layers, weight $-\ln p_{meas}$): a measurement error.
 - The final layer has only temporal edges: in this error model no data error happens between the last round and the readout.
@@ -62,22 +64,22 @@
 - Complete the code in the sections marked **Fill the code**.
 
 # Getting Started
-- $ python main.py > result.txt (about 1 minute)
+- $ python main.py > result.txt (about 7 minutes)
 
 # Answer (result.txt)
 1) Syndrome Check (one known error, rows list ancillas 0 to 5)
 - Memory-Z, X error on d[4] before round 1 -> sz per round: 000000, 010100, 010100
 - Memory-X, Z error on d[4] before round 1 -> sx per round: 000000, 011000, 011000
 
-2) Single Error Test (100 trials)
-- NE: 9
-- CE: 91
+2) Single Error Test (10,000 trials)
+- NE: 1081
+- CE: 8919
 - UE: 0
 
-3) Logical Error Rate (LER) Test (3,000 trials per memory experiment, every error rate 0.01)
-- LER_Z: 0.0090 (27 / 3000)
-- LER_X: 0.0097 (29 / 3000)
-- Average: 0.0093
+3) Logical Error Rate (LER) Test (10,000 trials per memory experiment, every error rate 0.01)
+- LER_Z: 0.0094 (94 / 10000)
+- LER_X: 0.0094 (94 / 10000)
+- Average: 0.0094
 
 `main.py` fixes the random seed, so the solution prints exactly these numbers. Parts 1) and 2) must match exactly. The LER may differ a little if your decoder picks a different matching when two matchings have the same total weight. For reference, the same circuit and error model in Stim, decoded with PyMatching, gives an LER of about 0.011 per experiment (you will build this in 005).
 

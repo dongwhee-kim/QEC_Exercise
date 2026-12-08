@@ -2,7 +2,7 @@
 
 # Objective
 - Understand the **Rotated Surface Code [1, 2]**, which requires **fewer physical qubits** compared to the standard surface code
-- Use **Stim (developed by Google) [3]**, to efficiently simulate and analyze Quantum Stabilizer Circuits, especially Quantum Error Correction (QEC).
+- Use **Google's Stim framework [3]** to generate stabilizer circuits, here Quantum Error Correction (QEC) circuits, and to sample their errors efficiently.
 - Perform **Monte-Carlo Simulation**: Analyze the **threshold** by plotting the **Logical Error Rate (LER)** against the **Physical Error Rate (p)** for various **code distance (d)**.
 
 # Rotated Surface Code Parameters
@@ -19,7 +19,8 @@
 - **Decoder**: PyMatching (MWPM) **[4]**
 - **Shots**: $10^6$
 - **Code Distance (d)**: 3, 5, 7, 9
-- **Physical Error Rate (p)**: $10^{-4}$ to $10^{-2}$ (Depolarizing Noise)
+- **QEC Rounds**: $d$ (one logical cycle)
+- **Physical Error Rate (p)**: $10^{-4}$ to $10^{-2}$, the same $p$ everywhere (circuit-level noise: depolarizing after each Clifford gate and on the data qubits before each QEC round, a bit flip after each reset and before each measurement)
 
 # To do
 - Implement the code.

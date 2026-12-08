@@ -2,18 +2,18 @@
 
 This background outlines the fundamental architecture and timing constraints of real-time Quantum Error Correction (QEC).
 
-**Specifically focusing on superconducting (IBM, Google) qubit systems.**
+**Specifically focusing on superconducting (IBM, Google) qubit systems, with short notes on trapped-ion systems.**
 
 Note: It is recommended to study the basics through standard textbooks or coursework before proceeding.
 
 # Chapters (read in order)
 | Chapter | Topic | Exercises |
 | :--- | :--- | :--- |
-| [1. Why QEC](01_Why_QEC/README.md) | Noise sources, the error gap, error suppression vs. mitigation vs. correction | |
+| [1. Why QEC](01_Why_QEC/README.md) | Noise sources, superconducting vs. trapped-ion qubits, the error gap, error suppression vs. mitigation vs. correction | |
 | [2. Stabilizer Basics](02_Stabilizer_Basics/README.md) | Pauli errors, parity checks, stabilizers, codespace, logical operators, $[[n, k, d]]$, CSS codes | [01_Basic](../01_Basic) 001 to 007 |
-| [3. QEC Cycle](03_QEC_Cycle/README.md) | Syndrome extraction, the QEC round and its control loop, Pauli tracking, the logical cycle ($d$ rounds) | [004 Surface Code](../01_Basic/004_Surface_Code/README.md) |
+| [3. QEC Round](03_QEC_Round/README.md) | Syndrome extraction, QEC round time across platforms, the QEC round and its control loop, Pauli tracking, the logical cycle ($d$ QEC rounds) and the logical cycle time (LCT) | [004 Surface Code](../01_Basic/004_Surface_Code/README.md) |
 | [4. Decoding](04_Decoding/README.md) | Throughput vs. latency, offline vs. real-time decoding | [004 Surface Code](../01_Basic/004_Surface_Code/README.md) |
-| [5. Logical Error Rate](05_Logical_Error_Rate/README.md) | Logical errors, memory Z and memory X experiments, LER calculation, undetected error chains | [004 Surface Code](../01_Basic/004_Surface_Code/README.md), [005 Surface Code Stim](../01_Basic/005_Surface_Code_Stim/README.md) |
+| [5. Logical Error Rate](05_Logical_Error_Rate/README.md) | Physical error rate vs. logical error rate (LER), memory Z and memory X experiments, LER calculation, undetected error chains | [004 Surface Code](../01_Basic/004_Surface_Code/README.md), [005 Surface Code Stim](../01_Basic/005_Surface_Code_Stim/README.md) |
 | [6. Toward FTQC](06_Toward_FTQC/README.md) | Lattice surgery, magic state distillation | [02_Application 004 Lattice Surgery](../02_Application/004_Lattice_Surgery/README.md) |
 
 # References
@@ -42,3 +42,17 @@ Note: It is recommended to study the basics through standard textbooks or course
 **[12]** Alavisamani, Narges, et al. "Promatch: Extending the Reach of Real-Time Quantum Error Correction with Adaptive Predecoding." Proceedings of the 29th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 3. 2024.
 
 **[13]** Google Quantum AI, “Willow Spec Sheet,” Dec. 9, 2024. [Online]. Available: https://quantumai.google/static/site-assets/downloads/willow-spec-sheet.pdf.
+
+**[14]** Kim, Dongwhee, Suhas Vittal, and Poulami Das. "DynaMite: Dynamic Measurement Scheduling To Accelerate Fault-Tolerant Quantum Programs." arXiv preprint arXiv:2611.05233 (2026).
+
+**[15]** Tomita, Yu, and Krysta M. Svore. "Low-distance surface codes under realistic quantum noise." Physical Review A 90.6 (2014): 062320.
+
+**[16]** Quantinuum, et al. "A 98-qubit trapped-ion quantum computer with all-to-all connectivity." Nature 655.8121 (2026): 81-86.
+
+**[17]** Quantinuum, "Quantinuum Helios Product Data Sheet," Version 1.2, June 9, 2026. [Online]. Available: https://docs.quantinuum.com/systems/_static/assets/data_sheets/Quantinuum%20Helios%20Product%20Data%20Sheet.pdf.
+
+**[18]** Quantinuum, "Quantinuum Systems FAQs." [Online]. Available: https://docs.quantinuum.com/systems/support/faqs.html (accessed Dec. 7, 2026).
+
+**[19]** Gutiérrez, M., M. Müller, and Alejandro Bermúdez. "Transversality and lattice surgery: Exploring realistic routes toward coupled logical qubits with trapped-ion quantum processors." Physical Review A 99.2 (2019): 022330.
+
+**[20]** Ryan-Anderson, C., et al. "Realization of real-time fault-tolerant quantum error correction." Physical Review X 11.4 (2021): 041058.

@@ -9,6 +9,8 @@ Before calculating the error rate, we must distinguish between an error on a dev
 - **Logical Error (The Failure Event)**: A chain of physical errors that spans across the lattice, connecting opposite boundaries.
     - **Logical X Error ($X_L$ Error)**: A chain of physical X-errors connecting the **Left $\leftrightarrow$ Right** boundaries. Effect: Flips the Z-basis logical state ($|0\rangle_L \leftrightarrow |1\rangle_L$).
     - **Logical Z Error ($Z_L$ Error)**: A chain of physical Z-errors connecting the **Top $\leftrightarrow$ Bottom** boundaries. Effect: Flips the X-basis logical state ($|+\rangle_L \leftrightarrow |-\rangle_L$).
+- **Physical Error Rate ($p$)**: The probability that one physical operation (gate, measurement, reset, or idle step) causes an error. Simulations often use a circuit-level depolarizing noise model with the same $p$ for every operation **[14]**.
+- **Logical Error Rate (LER)**: The probability of a logical error. Always state what it is counted per: per QEC round, per logical cycle ($d$ QEC rounds), or per memory experiment.
 
 <p align="center">
   <img src="images/Rotated_Surface_Code.png" alt="Rotated_Surface_Code" width="50%">
@@ -37,7 +39,7 @@ We determine the logical error probability by comparing the measured logical par
 - Physically, all 9 Data Qubits ($d0 \dots d8$) are initialized to $|0\rangle$.
 
 **Step 2: The QEC Loop (Error Logging)**
-- Execute the QEC cycle for $d$ rounds.
+- Run $d$ QEC rounds (one logical cycle).
 - The Decoder identifies errors and updates the **X-Error Log (Pauli Frame)**.
     - Why X-Log? Since we initialized in $|0\rangle$ (Z-basis), we are protecting against bit-flips (X-errors). We must track X-errors that could form a **Left-Right chain**.
 
@@ -86,6 +88,11 @@ A "Logical Error" occurs when a chain of physical errors spans the lattice. Thes
     - The parity check sees an even number of errors ($1 \oplus 1 = 0$).
     - Result: All X-stabilizers report **Syndrome 0 (No Error, but actual Error)**.
 - **Consequence**: The decoder detects nothing, but the logical qubit has been phase-flipped ($|+\rangle_L \to |-\rangle_L$).
+
+# References
+Numbers follow the full list in the [Background index](../README.md#references).
+
+**[14]** Kim, Dongwhee, Suhas Vittal, and Poulami Das. "DynaMite: Dynamic Measurement Scheduling To Accelerate Fault-Tolerant Quantum Programs." arXiv preprint arXiv:2611.05233 (2026).
 
 ---
 Previous: [4. Decoding](../04_Decoding/README.md) | [Background index](../README.md) | Next: [6. Toward FTQC](../06_Toward_FTQC/README.md)

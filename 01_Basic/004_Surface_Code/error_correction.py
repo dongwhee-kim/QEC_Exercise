@@ -1,6 +1,19 @@
 import networkx as nx
 import numpy as np
-import itertools 
+import itertools
+import sys
+
+# --- Check that a "Fill the code" block is complete ---
+# Each check below a block stops the program with a short message (instead of a NameError later)
+# if the block has not created its outputs yet.
+def _stop_unfilled(block, todo):
+    sys.exit(f"\n[Fill the code] error_correction.py, block '{block}' is not complete yet: {todo}.\n"
+             "Complete the 'Fill the code' blocks (see Steps in README.md), then run main.py again.")
+
+def _require_filled(block, scope, *names):
+    missing = [name for name in names if name not in scope]
+    if missing:
+        _stop_unfilled(block, "set " + ", ".join(missing))
 
 def get_stabilizer_and_decoding_maps():
     """
@@ -51,7 +64,7 @@ def create_decoding_graph(num_layers, num_ancillas, spatial_edges, boundary_map,
     """
     Creates the space-time decoding graph for MWPM.
 
-    Layers: one per syndrome round (layers 0 .. num_layers-2), plus the final layer computed from the
+    Layers: one per QEC round (layers 0 .. num_layers-2), plus the final layer computed from the
     data readout (layer num_layers-1). num_layers = num_rounds + 1.
     Node index of (layer r, ancilla a) = r * num_ancillas + a.
     Boundary node index = num_layers * num_ancillas.
@@ -118,6 +131,9 @@ def create_decoding_graph(num_layers, num_ancillas, spatial_edges, boundary_map,
     ######################################
     ######################################
 
+    if G.number_of_edges() == 0:
+        _stop_unfilled("create_decoding_graph: 1. Spatial, 2. Temporal, 3. Boundary edges", "add the edges to G")
+
     return G
 
 # --- Calculate Syndrome from Final Result Bits ---
@@ -161,6 +177,7 @@ def match_defects(graph, defect_nodes, boundary_node):
 
     ######################################
     ######################################
+    _require_filled("match_defects", locals(), "used_edges")
 
     return used_edges
 
@@ -197,6 +214,7 @@ def run_error_correction_and_reporting(
 
     ######################################
     ######################################
+    _require_filled("1. Parsing", locals(), "sx_bits", "sz_bits", "res_bits")
 
     # --- 2. 2D Transformation ---
     # Reshape the 1D syndrome arrays into 2D (round, ancilla_index): sz_syndromes, sx_syndromes
@@ -209,6 +227,7 @@ def run_error_correction_and_reporting(
 
     ######################################
     ######################################
+    _require_filled("2. 2D Transformation", locals(), "sz_syndromes", "sx_syndromes")
 
     # --- 3. Select the stabilizer type that protects this memory basis ---
     if basis == 'Z':
@@ -240,6 +259,7 @@ def run_error_correction_and_reporting(
 
     ######################################
     ######################################
+    _require_filled("4. Defects", locals(), "num_layers", "final_syndrome", "defects")
 
     # --- 5. MWPM on the decoding graph ---
     # Build the graph, list the defect nodes (node = layer * num_ancillas + ancilla), call match_defects
@@ -253,6 +273,7 @@ def run_error_correction_and_reporting(
 
     ######################################
     ######################################
+    _require_filled("5. MWPM", locals(), "graph", "defect_nodes", "matching")
 
     # --- 6. Apply Correction (flip the readout bits of the corrected data qubits) ---
     # spatial edge -> spatial_map, boundary edge -> boundary_map, temporal edge -> nothing to flip
@@ -266,6 +287,7 @@ def run_error_correction_and_reporting(
 
     ######################################
     ######################################
+    _require_filled("6. Apply Correction", locals(), "corrected_res_bits")
 
     # --- 7. Error Reporting ---
 
@@ -284,6 +306,7 @@ def run_error_correction_and_reporting(
 
     ######################################
     ######################################
+    _require_filled("7. Error Reporting", locals(), "corrected_final_syndrome", "logical_parity", "logical_error_detected")
 
     # --- Debug Printing ---
     if enable_debug_printing and logical_error_detected:

@@ -59,7 +59,9 @@ def main():
     num_data_qubits = 13
     num_x_ancillas = 6
     num_z_ancillas = 6
-    num_trials = 100 # Monte-Carlo Simulation
+    # Monte-Carlo Simulation: with seed 2026, 10,000 trials inject every one of the 171 distinct single errors
+    # (13 data qubits x X/Z/Y x 3 rounds, 6 ancilla indices x X/Z/Y x 3 rounds) at least once.
+    num_trials = 10000
     num_rounds = 3  # syndrome extraction round
     # Error Model
     prob_data_x = 0.001  # For Z-Decoding Graph (Space)
@@ -73,7 +75,7 @@ def main():
     Error_Types = ['X','Z','Y']
 
     print("--- Surface Code Monte Carlo Test (d=3) ---")
-    print(f"Using {num_rounds} syndrome rounds.")
+    print(f"Using {num_rounds} QEC rounds.")
 
     print("--- Error Model (Probabilities) ---")
     print(f"Data X-Error (p_data_x):   {prob_data_x} (Weight: {-np.log(prob_data_x):.3f})")
@@ -172,9 +174,9 @@ def main():
     # --- [LER Test Start] ---
     # The LER test uses its own error model. At the rates above (0.001 / 0.01) a logical error happens
     # about once per 8,000 trials per experiment, far too rare to count in a short run. Every error rate
-    # is raised to 0.01, so 3,000 trials per experiment give about 30 logical errors.
+    # is raised to 0.01, so 10,000 trials per experiment give about 100 logical errors.
     # The decoder weights (-ln p) follow the same rates.
-    num_trials = 3000
+    num_trials = 10000
     prob_data_x = 0.01
     prob_data_z = 0.01
     prob_meas_z = 0.01
@@ -182,7 +184,7 @@ def main():
 
     print("\n--- Test Logical Error Rate (LER) (d=3) ---")
     print(f"Running {num_trials} trials with probabilistic errors.")
-    print(f"Using {num_rounds} syndrome rounds.")
+    print(f"Using {num_rounds} QEC rounds.")
     print(f"Error model for the LER test: p_data_x = p_data_z = {prob_data_x}, p_meas_z = p_meas_x = {prob_meas_z}")
 
     # One report per memory experiment (basis). Each basis is its own experiment
